@@ -38,15 +38,3 @@
 
 ---
 
-## 🚀 Getting Started
-
-Because Earth Diagnosis is engineered as a lightweight, zero-dependency client-side application, you can spin it up instantly without complex server configurations or package managers.
-
-### Prerequisites
-A modern web browser (Google Chrome, Mozilla Firefox, Safari, or Microsoft Edge).
-
-### Installation & Running Locally
-
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/your-username/earth-diagnosis.git](https://github.com/your-username/earth-diagnosis.git)

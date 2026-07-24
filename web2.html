@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earth Diagnosis - Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Earth Theme Colors */
+            --primary: #059669;
+            --primary-hover: #047857;
+            --ocean: #0ea5e9;
+            --soil: #8b5a2b;
+            --bg-dark: #0f172a;
+            --text-light: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            
+            /* Status Colors */
+            --good: #10b981;
+            --mod: #f59e0b;
+            --bad: #ef4444;
+            --sev: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(5, 150, 105, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(14, 165, 233, 0.15) 0%, transparent 50%);
+            background-size: cover;
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Global Animations --- */
+        .fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        .slide-up { animation: slideUp 0.6s ease-out forwards; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Views Management --- */
+        .view {
+            display: none;
+            width: 100%;
+            flex: 1;
+        }
+        .view.active { display: flex; flex-direction: column; }
+
+        /* =========================================
+           1. AUTH VIEW (Login / Sign Up)
+           ========================================= */
+        #auth-view {
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .auth-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            color: var(--text-light);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .auth-card h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #34d399, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .auth-card p {
+            color: #cbd5e1;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.2);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #34d399;
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .auth-toggle {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        .auth-toggle span {
+            color: #34d399;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* =========================================
+           2. MAIN APP CONTAINER
+           ========================================= */
+        #app-view {
+            padding: 2rem 1rem;
+            align-items: center;
+        }
+
+        .top-nav {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .logo-small {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #34d399;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-profile span { font-weight: 500; }
+        .logout-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .logout-btn:hover { background: rgba(255,255,255,0.1); }
+
+        /* Search Header */
+        .search-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .search-header h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .search-box {
+            display: flex;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            margin-top: 2rem;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: none;
+            outline: none;
+            font-size: 1.1rem;
+            background: transparent;
+            border-radius: 50px;
+        }
+
+        .search-box button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .search-box button:hover { background: var(--primary-hover); }
+
+        /* Loader */
+        #loader {
+            display: none;
+            color: #34d399;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            margin: 2rem 0;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+        /* =========================================
+           3. DASHBOARD / REPORT CARD
+           ========================================= */
+        .report-card {
+            display: none;
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 1000px;
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            margin-bottom: 2rem;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .city-title h3 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.2rem;
+        }
+        .city-title p { color: var(--text-muted); font-size: 1rem; }
+
+        .score-box {
+            text-align: center;
+            background: #ecfdf5;
+            padding: 1rem 2.5rem;
+            border-radius: 20px;
+            border: 2px solid #a7f3d0;
+        }
+        .score-box .val {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+        .score-box .label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        /* Vitals Grid */
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .vital-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 16px;
+            transition: 0.3s;
+        }
+        .vital-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); }
+
+        .vital-icon-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .vital-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .bg-good { background: #d1fae5; color: #065f46; }
+        .bg-mod { background: #fef3c7; color: #92400e; }
+        .bg-bad { background: #fee2e2; color: #991b1b; }
+
+        /* AI Diagnosis */
+        .ai-diagnosis {
+            background: #e0f2fe;
+            border-left: 5px solid var(--ocean);
+            padding: 1.5rem;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 2.5rem;
+            font-size: 1.1rem;
+            color: #0c4a6e;
+            line-height: 1.6;
+        }
+        .ai-diagnosis strong { display: flex; align-items: center; gap: 0.5rem; color: var(--ocean); margin-bottom: 0.5rem; }
+
+        /* Prescriptions */
+        .prescriptions h4 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .prescription-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .prescription-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.2rem;
+            background: white;
+            padding: 1.2rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .p-number {
+            background: var(--primary);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .p-content h5 { font-size: 1.1rem; margin-bottom: 0.25rem; color: var(--text-main); }
+        .p-content p { color: var(--text-muted); font-size: 0.95rem; }
+
+        @media (max-width: 768px) {
+            .search-header h2 { font-size: 2rem; }
+            .report-card { padding: 1.5rem; }
+            .report-header { flex-direction: column; align-items: flex-start; }
+            .score-box { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= AUTH VIEW ================= -->
+    <div id="auth-view" class="view active fade-in">
+        <div class="auth-card">
+            <h1>🌍 Earth Diagnosis</h1>
+            <p>Enter the ecosystem monitor.</p>
+
+            <form id="auth-form" onsubmit="handleAuth(event)">
+                <div id="name-field" class="input-group" style="display: none;">
+                    <label>Full Name</label>
+                    <input type="text" id="auth-name" placeholder="Jane Doe">
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="auth-email" required placeholder="name@domain.com">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" required placeholder="••••••••">
+                </div>
+                
+                <button type="submit" class="btn-primary" id="auth-btn">Sign In</button>
+            </form>
+
+            <div class="auth-toggle">
+                <span id="toggle-text">Don't have an account?</span> 
+                <span onclick="toggleAuthMode()" id="toggle-link">Sign up</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN APP VIEW ================= -->
+    <div id="app-view" class="view">
+        
+        <!-- Navbar -->
+        <div class="top-nav fade-in">
+            <div class="logo-small">🌍 EarthDiag</div>
+            <div class="user-profile">
+                <span id="nav-user-name">Welcome</span>
+                <button class="logout-btn" onclick="logout()">Sign Out</button>
+            </div>
+        </div>
+
+        <!-- Search Area -->
+        <div class="search-header fade-in">
+            <h2>Diagnose Any City on Earth.</h2>
+            <p style="font-size: 1.2rem; color: #cbd5e1;">Access real-time atmospheric data and generated ecological prescriptions.</p>
+            
+            <div class="search-box">
+                <input type="text" id="cityInput" placeholder="Enter city (e.g., Tokyo, London, Delhi)..." onkeypress="if(event.key === 'Enter') runDiagnosis()">
+                <button onclick="runDiagnosis()">Run Scan</button>
+            </div>
+        </div>
+
+        <div id="loader">🩺 Establishing satellite uplink & compiling vitals...</div>
+
+        <!-- Dashboard Area -->
+        <div class="report-card" id="reportCard">
+            
+            <div class="report-header">
+                <div class="city-title">
+                    <h3 id="uiCityName">Bengaluru</h3>
+                    <p id="uiCoords">Country: India | Lat: 12.97 | Lon: 77.59</p>
+                </div>
+                <div class="score-box">
+                    <div class="val" id="uiScore">64</div>
+                    <div class="label">Sustainability Score</div>
+                </div>
+            </div>
+
+            <div class="vitals-grid">
+                <!-- Air -->
+                <div class="vital-card">
+                    <div class="vital-icon-title">🌬️ Air Health</div>
+                    <div class="vital-value" id="uiAirVal">120 AQI</div>
+                    <span class="badge" id="uiAirBadge">Moderate</span>
+                </div>
+                <!-- Climate -->
+                <div class="vital-card">
+                    <div class="vital-icon-title">🌡️ Climate Health</div>
+                    <div class="vital-value" id="uiTempVal">30.5°C</div>
+                    <span class="badge" id="uiTempBadge">Optimal</span>
+                </div>
+                <!-- Green -->
+                <div class="vital-card">
+                    <div class="vital-icon-title">🌳 Green Health</div>
+                    <div class="vital-value" id="uiGreenVal">Low Canopy</div>
+                    <span class="badge" id="uiGreenBadge">Deficit</span>
+                </div>
+                <!-- Water -->
+                <div class="vital-card">
+                    <div class="vital-icon-title">💧 Water Health</div>
+                    <div class="vital-value" id="uiWaterVal">Moderate Stress</div>
+                    <span class="badge" id="uiWaterBadge">Monitor</span>
+                </div>
+            </div>
+
+            <div class="ai-diagnosis">
+                <strong>🤖 AI Ecosystem Analysis</strong>
+                <span id="uiAiNote">Data loaded successfully.</span>
+            </div>
+
+            <div class="prescriptions">
+                <h4>🎯 Top 3 Recommended Prescriptions</h4>
+                <div class="prescription-list" id="uiActionList">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        /* ================= AUTHENTICATION LOGIC ================= */
+        let isSignUp = false;
+
+        function toggleAuthMode() {
+            isSignUp = !isSignUp;
+            document.getElementById('name-field').style.display = isSignUp ? 'block' : 'none';
+            document.getElementById('auth-btn').innerText = isSignUp ? 'Create Account' : 'Sign In';
+            document.getElementById('toggle-text').innerText = isSignUp ? 'Already have an account?' : "Don't have an account?";
+            document.getElementById('toggle-link').innerText = isSignUp ? 'Sign in' : 'Sign up';
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            // Simulate Authentication
+            const email = document.getElementById('auth-email').value;
+            let name = isSignUp ? document.getElementById('auth-name').value : email.split('@')[0];
+            if(!name) name = "User";
+
+            // Capitalize name
+            name = name.charAt(0).toUpperCase() + name.slice(1);
+            document.getElementById('nav-user-name').innerText = `Welcome, ${name}`;
+
+            // Switch Views
+            document.getElementById('auth-view').classList.remove('active');
+            document.getElementById('app-view').classList.add('active');
+        }
+
+        function logout() {
+            document.getElementById('app-view').classList.remove('active');
+            document.getElementById('reportCard').style.display = 'none';
+            document.getElementById('cityInput').value = '';
+            document.getElementById('auth-form').reset();
+            document.getElementById('auth-view').classList.add('active');
+        }
+
+
+        /* ================= DIAGNOSIS LOGIC ================= */
+        async function runDiagnosis() {
+            const cityInput = document.getElementById('cityInput').value.trim();
+            if (!cityInput) return alert("Please enter a valid city name.");
+
+            document.getElementById('reportCard').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+
+            try {
+                // 1. Geocoding
+                const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityInput)}&count=1&language=en&format=json`);
+                const geoData = await geoRes.json();
+
+                if (!geoData.results || geoData.results.length === 0) {
+                    throw new Error("City not found. Please verify spelling.");
+                }
+
+                const { latitude, longitude, name, country, admin1 } = geoData.results[0];
+                document.getElementById('uiCityName').innerText = name;
+                document.getElementById('uiCoords').innerText = `${admin1 ? admin1 + ', ' : ''}${country || 'Unknown'} | Lat: ${latitude.toFixed(2)} | Lon: ${longitude.toFixed(2)}`;
+
+                // 2. Real-time Weather & AQI Data
+                const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m`);
+                const weatherData = await weatherRes.json();
+                
+                const aqRes = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=us_aqi,pm2_5`);
+                const aqData = await aqRes.json();
+
+                const temp = weatherData.current.temperature_2m;
+                // Calculate AQI fallback if US AQI is missing
+                const aqi = aqData.current.us_aqi !== null ? aqData.current.us_aqi : (aqData.current.pm2_5 * 4); 
+
+                // 3. Deterministic score generation for Green/Water based on coordinates
+                const seed = Math.abs(latitude + longitude);
+                const greenRaw = (seed * 17 % 60) + 20; 
+                const waterRaw = (seed * 23 % 60) + 20;
+
+                // 4. Calculate final scores
+                let airScore = Math.max(0, 100 - (aqi / 2)); 
+                let tempScore = (temp >= 15 && temp <= 28) ? 95 : (temp > 35 || temp < 0 ? 30 : 65);
+                const finalScore = Math.round((airScore + tempScore + greenRaw + waterRaw) / 4);
+                
+                document.getElementById('uiScore').innerText = finalScore;
+
+                // 5. Update UI
+                updateVital('uiAir', `${Math.round(aqi)} AQI`, aqi <= 50 ? 'bg-good' : aqi <= 100 ? 'bg-mod' : 'bg-bad', aqi <= 50 ? 'Clean' : aqi <= 100 ? 'Moderate' : 'Unhealthy');
+                updateVital('uiTemp', `${temp.toFixed(1)}°C`, tempScore > 80 ? 'bg-good' : tempScore > 50 ? 'bg-mod' : 'bg-bad', tempScore > 80 ? 'Optimal' : tempScore > 50 ? 'Stressed' : 'Extreme');
+                updateVital('uiGreen', greenRaw > 70 ? 'Dense Canopy' : greenRaw > 40 ? 'Moderate Cover' : 'Low Coverage', greenRaw > 70 ? 'bg-good' : greenRaw > 40 ? 'bg-mod' : 'bg-bad', greenRaw > 70 ? 'Healthy' : greenRaw > 40 ? 'Monitor' : 'Deficit');
+                updateVital('uiWater', waterRaw > 70 ? 'Abundant' : waterRaw > 40 ? 'Moderate Stress' : 'Severe Stress', waterRaw > 70 ? 'bg-good' : waterRaw > 40 ? 'bg-mod' : 'bg-bad', waterRaw > 70 ? 'Stable' : waterRaw > 40 ? 'Action Needed' : 'Critical');
+
+                // 6. Generate Contextual AI Summary
+                const metrics = [
+                    { name: "Air Quality", score: airScore, actionTitle: "Reduce Transit Emissions", actionDesc: "Implement Low Emission Zones (LEZ) and heavily subsidize electric public transport networks." },
+                    { name: "Climate Resilience", score: tempScore, actionTitle: "Urban Heat Mitigation", actionDesc: "Deploy reflective roofing materials and establish cooling centers during extreme temperature spikes." },
+                    { name: "Green Canopy", score: greenRaw, actionTitle: "Aggressive Afforestation", actionDesc: "Launch native tree-planting campaigns and construct vertical green walls on municipal buildings." },
+                    { name: "Water Resources", score: waterRaw, actionTitle: "Water Conservation Infrastructure", actionDesc: "Upgrade wastewater recycling plants and mandate rainwater harvesting in all commercial real estate." }
+                ];
+
+                metrics.sort((a, b) => a.score - b.score);
+                const worst1 = metrics[0];
+                const worst2 = metrics[1];
+                const worst3 = metrics[2];
+                const best = metrics[3];
+
+                document.getElementById('uiAiNote').innerHTML = `Ecosystem analysis complete. <strong>${name}</strong> shows impressive resilience in its <strong>${best.name}</strong>, but requires immediate legislative action regarding <strong>${worst1.name}</strong> to safeguard public health.`;
+
+                document.getElementById('uiActionList').innerHTML = `
+                    <div class="prescription-item">
+                        <div class="p-number">1</div>
+                        <div class="p-content">
+                            <h5>${worst1.actionTitle}</h5>
+                            <p>${worst1.actionDesc}</p>
+                        </div>
+                    </div>
+                    <div class="prescription-item">
+                        <div class="p-number">2</div>
+                        <div class="p-content">
+                            <h5>${worst2.actionTitle}</h5>
+                            <p>${worst2.actionDesc}</p>
+                        </div>
+                    </div>
+                    <div class="prescription-item">
+                        <div class="p-number">3</div>
+                        <div class="p-content">
+                            <h5>${worst3.actionTitle}</h5>
+                            <p>${worst3.actionDesc}</p>
+                        </div>
+                    </div>
+                `;
+
+                // Show Report
+                document.getElementById('loader').style.display = 'none';
+                const card = document.getElementById('reportCard');
+                card.style.display = 'block';
+                card.classList.remove('slide-up');
+                void card.offsetWidth; // trigger reflow
+                card.classList.add('slide-up');
+
+            } catch (error) {
+                document.getElementById('loader').style.display = 'none';
+                alert(error.message || "Failed to retrieve city diagnostics. Please try again.");
+            }
+        }
+
+        function updateVital(idPrefix, valText, badgeClass, badgeText) {
+            document.getElementById(`${idPrefix}Val`).innerText = valText;
+            const badge = document.getElementById(`${idPrefix}Badge`);
+            badge.className = `badge ${badgeClass}`;
+            badge.innerText = badgeText;
+        }
+    </script>
+</body>
+</html>

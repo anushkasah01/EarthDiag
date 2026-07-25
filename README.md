@@ -12,6 +12,8 @@
 
 **Earth Diagnosis** is a modern, interactive web platform designed to bridge the gap between complex climate data and public understanding. Instead of forcing citizens, students, or urban planners to comb through raw meteorological feeds and dense government PDFs, Earth Diagnosis aggregates real-time environmental indicators into a unified **Sustainability Score (0–100)** accompanied by AI-driven **"Prescriptions"** for urban improvement.
 
+🔴LINK:-
+https://earth-diag.vercel.app/
 ---
 
 ## ✨ Core Features

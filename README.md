@@ -15,6 +15,7 @@
 🔴LINK:-
 https://earth-diag.vercel.app/
 ---
+<img width="1573" height="713" alt="image" src="https://github.com/user-attachments/assets/1bf7eeed-83f9-4c14-a30d-ec5506505680" />
 
 ## ✨ Core Features
 
